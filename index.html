@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>استوديو قوة كلمات المرور وفحص التسريب | Password Strength &amp; Breach Check Studio — المبرمج مرتضى</title>
+<meta name="description" content="تحليل حقيقي لقوة كلمة المرور: إنتروبيا، أنماط، زمن كسر، فحص تسريب حي بنموذج k-anonymity، سياسات NIST، ومولّد عبارات مرور — بالعربي والإنجليزي.">
+<style>
+:root{--bg:#070b18;--bg2:#0d1430;--card:rgba(255,255,255,.055);--card2:rgba(255,255,255,.09);--line:rgba(255,255,255,.13);--tx:#eef2ff;--mut:#9fb0d8;--acc:#38e1c6;--acc2:#7c6cff;--warn:#ffb020;--bad:#ff4d6d;--good:#2ee59d;--r:18px}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:"Segoe UI",Tahoma,Arial,sans-serif;background:radial-gradient(1100px 600px at 85% -10%,#1d2a6b 0,transparent 60%),radial-gradient(900px 500px at 0% 110%,#063b3a 0,transparent 55%),linear-gradient(160deg,var(--bg),var(--bg2));color:var(--tx);min-height:100vh}
+.wrap{max-width:1180px;margin:0 auto;padding:18px 14px 90px}
+.glass{background:var(--card);border:1px solid var(--line);border-radius:var(--r);backdrop-filter:blur(14px);box-shadow:0 18px 40px rgba(0,0,0,.35)}
+header.hero{padding:26px 22px;display:flex;gap:18px;align-items:center;flex-wrap:wrap;animation:rise .7s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.hero h1{margin:0;font-size:clamp(22px,4vw,36px);line-height:1.25;background:linear-gradient(90deg,#fff,var(--acc),var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{margin:6px 0 0;color:var(--mut);max-width:760px;line-height:1.7}
+.badge{display:inline-block;padding:3px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card2);font-size:13px;color:var(--acc)}
+.shield{flex:0 0 auto;width:84px;height:84px}
+.shield .ring{transform-origin:50% 50%;animation:spin 14s linear infinite}
+.shield .pulse{transform-origin:50% 50%;animation:pulse 2.6s ease-in-out infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+.topbar{display:flex;gap:10px;justify-content:space-between;align-items:center;margin:14px 0;flex-wrap:wrap}
+button{min-height:44px;font-family:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card2);color:var(--tx);border-radius:12px;padding:9px 16px;font-size:15px;transition:transform .15s,background .2s,box-shadow .2s}
+button:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(0,0,0,.35)}
+button:active{transform:scale(.97)}
+button.primary{background:linear-gradient(90deg,var(--acc2),#4a3aff);border:none;font-weight:700}
+button.teal{background:linear-gradient(90deg,#0aa58c,#067a68);border:none;font-weight:700}
+input,select,textarea{font-family:inherit;background:rgba(0,0,0,.32);border:1px solid var(--line);color:var(--tx);border-radius:12px;padding:11px 14px;font-size:16px;width:100%}
+input:focus,select:focus{outline:2px solid var(--acc);outline-offset:1px}
+label{font-size:14px;color:var(--mut);display:block;margin:0 0 6px}
+.grid{display:grid;gap:16px}
+.kpis{grid-template-columns:repeat(auto-fit,minmax(128px,1fr));margin:16px 0}
+.kpi{padding:16px 12px;text-align:center;animation:rise .6s ease both}
+.kpi .ic{width:34px;height:34px;margin:0 auto 6px;display:block}
+.kpi .v{font-size:26px;font-weight:800;line-height:1.15}
+.kpi .l{color:var(--mut);font-size:13px;margin-top:4px;line-height:1.5}
+.cols{grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr))}
+.panel{padding:20px;animation:rise .7s ease both}
+.panel h2{margin:0 0 6px;font-size:20px;display:flex;align-items:center;gap:10px}
+.panel h2 svg{width:26px;height:26px;flex:0 0 auto}
+.panel .sub{color:var(--mut);font-size:14px;line-height:1.7;margin:0 0 14px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+.row>*{flex:1}
+.row .shrink{flex:0 0 auto}
+.meter{height:16px;border-radius:999px;background:rgba(0,0,0,.4);overflow:hidden;border:1px solid var(--line);margin:12px 0 6px}
+.meter>i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,var(--bad),var(--warn),var(--good));background-size:300px 100%;transition:width .7s cubic-bezier(.2,.9,.25,1)}
+.verdict{font-size:19px;font-weight:800}
+.finding{display:flex;gap:10px;padding:10px 12px;border-radius:12px;background:rgba(0,0,0,.25);border:1px solid var(--line);margin:8px 0;line-height:1.6;font-size:15px;overflow-wrap:anywhere}
+.kpi .ic{transition:transform .3s}.kpi:hover .ic,.kpi:active .ic{transform:scale(1.25) rotate(-8deg)}
+.panel h2 svg{transition:transform .3s}.panel:hover h2 svg{transform:scale(1.18) rotate(6deg)}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.dot{flex:0 0 auto;width:12px;height:12px;border-radius:50%;margin-top:6px}
+.dot.bad{background:var(--bad);box-shadow:0 0 10px var(--bad)}.dot.warn{background:var(--warn);box-shadow:0 0 10px var(--warn)}.dot.good{background:var(--good);box-shadow:0 0 10px var(--good)}.dot.info{background:var(--acc);box-shadow:0 0 10px var(--acc)}
+.bar-row{display:grid;grid-template-columns:150px 1fr 130px;gap:10px;align-items:center;margin:10px 0;font-size:14px}
+.bar{height:14px;background:rgba(0,0,0,.4);border-radius:999px;overflow:hidden;border:1px solid var(--line)}
+.bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc2),var(--acc));transition:width .8s cubic-bezier(.2,.9,.25,1)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:start}
+th{color:var(--mut)}
+.check{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--tx);margin:8px 0;cursor:pointer}
+.check input{width:auto;accent-color:var(--acc);transform:scale(1.25)}
+input[type=range]{accent-color:var(--acc);padding:0}
+.gen-out{font-size:19px;font-weight:700;word-break:break-all;background:rgba(0,0,0,.35);border:1px dashed var(--acc);border-radius:12px;padding:14px;line-height:1.7;min-height:56px}
+#log{max-height:190px;overflow:auto;font-size:13.5px;line-height:1.9;color:var(--mut)}
+#log b{color:var(--acc)}
+footer{margin-top:22px;padding:20px;text-align:center;color:var(--mut);line-height:2}
+footer a{color:var(--acc);text-decoration:none;font-weight:700}
+.privacy{border:1px solid rgba(46,229,157,.45);background:rgba(46,229,157,.07);border-radius:12px;padding:12px 14px;line-height:1.8;font-size:14.5px;margin:12px 0}
+.small{font-size:13px;color:var(--mut);line-height:1.7}
+.gauge-wrap{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+#gaugeArc{transition:stroke-dashoffset .8s cubic-bezier(.2,.9,.25,1),stroke .4s}
+/* Sabouna */
+#sabBtn{position:fixed;bottom:20px;inset-inline-end:20px;width:66px;height:66px;border-radius:50%;border:none;background:radial-gradient(circle at 32% 28%,#ff8a8a,#e81f2e 55%,#a30d1c);box-shadow:0 12px 30px rgba(232,31,46,.5);z-index:60;padding:0;animation:bob 3s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+#sabBtn .eye{position:absolute;top:22px;width:15px;height:19px;background:#fff;border-radius:50%;overflow:hidden}
+#sabBtn .eye.l{inset-inline-start:14px}#sabBtn .eye.r{inset-inline-end:14px}
+#sabBtn .pupil{position:absolute;width:7px;height:9px;background:#141414;border-radius:50%;left:4px;top:5px;transition:transform .08s linear}
+#sabPanel{position:fixed;bottom:98px;inset-inline-end:20px;width:min(380px,calc(100vw - 32px));max-height:min(560px,calc(100vh - 130px));z-index:61;display:none;flex-direction:column;overflow:hidden;background:rgba(13,18,40,.96)}
+#sabPanel.open{display:flex;animation:rise .35s ease both}
+#sabHead{display:flex;justify-content:space-between;align-items:center;padding:13px 16px;border-bottom:1px solid var(--line);font-weight:800}
+#sabMsgs{padding:14px;overflow:auto;flex:1;display:flex;flex-direction:column;gap:10px}
+.msg{padding:10px 13px;border-radius:14px;line-height:1.75;font-size:15px;max-width:92%;white-space:pre-wrap}
+.msg.bot{background:var(--card2);align-self:flex-start}
+.msg.me{background:linear-gradient(90deg,var(--acc2),#4a3aff);align-self:flex-end}
+#sabChips{display:flex;gap:8px;flex-wrap:wrap;padding:0 14px 10px}
+#sabChips button{font-size:13px;padding:9px 13px;min-height:38px;border-radius:999px}
+#sabForm{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}
+#sabForm input{flex:1}
+.typing i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--acc);margin-inline-end:4px;animation:blink 1s infinite}
+.typing i:nth-child(2){animation-delay:.2s}.typing i:nth-child(3){animation-delay:.4s}
+@keyframes blink{0%,100%{opacity:.25;transform:translateY(0)}50%{opacity:1;transform:translateY(-4px)}}
+@media(max-width:560px){.bar-row{grid-template-columns:104px 1fr 96px;font-size:12.5px}.kpi .v{font-size:21px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="hero glass">
+  <svg class="shield" viewBox="0 0 100 100" aria-hidden="true"><circle class="ring" cx="50" cy="50" r="46" fill="none" stroke="#38e1c6" stroke-width="2" stroke-dasharray="10 8" opacity=".7"/><g class="pulse"><path d="M50 14 L78 24 V48 C78 68 66 80 50 88 C34 80 22 68 22 48 V24 Z" fill="rgba(124,108,255,.25)" stroke="#7c6cff" stroke-width="3"/><circle cx="50" cy="44" r="9" fill="none" stroke="#38e1c6" stroke-width="4"/><path d="M50 50 V64" stroke="#38e1c6" stroke-width="5" stroke-linecap="round"/></g></svg>
+  <div>
+    <span class="badge" data-i="field">أمن سيبراني دفاعي · Defensive Cybersecurity</span>
+    <h1 data-i="title">استوديو قوة كلمات المرور وفحص التسريب</h1>
+    <p data-i="tagline">حلّل كلمة مرورك محلياً بالكامل: إنتروبيا حقيقية، كشف أنماط، زمن كسر محسوب، وفحص تسريب حي بنموذج k-anonymity — ثم ولّد عبارة مرور قوية بثوانٍ.</p>
+    <p class="small"><b data-i="credit">المبرمج مرتضى</b> · Programmer Mortada</p>
+  </div>
+</header>
+
+<div class="topbar">
+  <button id="langBtn" type="button">English 🌐</button>
+  <div class="row shrink" style="gap:8px">
+    <button id="exportJson" type="button" data-i="expJson">تصدير تقرير JSON</button>
+    <button id="exportCsv" type="button" data-i="expCsv">تصدير سجل CSV</button>
+  </div>
+</div>
+
+<!-- Dashboard -->
+<section class="grid kpis" id="kpis" aria-label="dashboard"></section>
+
+<div class="grid cols">
+  <!-- Analyzer -->
+  <section class="panel glass">
+    <h2><svg viewBox="0 0 24 24" fill="none" stroke="#38e1c6" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><span data-i="anTitle">محلّل كلمة المرور</span></h2>
+    <p class="sub" data-i="anSub">اكتب أي كلمة مرور للتجربة — التحليل يحدث على جهازك فقط ولا يُخزَّن ولا يُرسَل أي حرف منها.</p>
+    <label for="pw" data-i="pwLabel">كلمة المرور (للتجربة المحلية فقط)</label>
+    <div class="row">
+      <input id="pw" type="password" maxlength="256" dir="ltr" autocomplete="off" spellcheck="false" placeholder="••••••••••">
+      <button id="showPw" type="button" class="shrink" aria-label="show/hide" aria-pressed="false">👁️</button>
+      <button id="clearPw" type="button" class="shrink" data-i="clear">مسح</button>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <div><label for="personal" data-i="personalLabel">معلومة شخصية للفحص (اختياري: اسم/سنة ميلاد)</label><input id="personal" type="text" dir="ltr" autocomplete="off" placeholder="mortada / 1998"></div>
+    </div>
+    <div class="meter"><i id="meterFill"></i></div>
+    <div class="gauge-wrap">
+      <svg width="110" height="110" viewBox="0 0 110 110" aria-hidden="true"><circle cx="55" cy="55" r="46" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="11"/><circle id="gaugeArc" cx="55" cy="55" r="46" fill="none" stroke="#ff4d6d" stroke-width="11" stroke-linecap="round" stroke-dasharray="289" stroke-dashoffset="289" transform="rotate(-90 55 55)"/><text id="gaugeNum" x="55" y="62" text-anchor="middle" font-size="26" font-weight="800" fill="#eef2ff">0</text></svg>
+      <div><div class="verdict" id="verdict" aria-live="polite">—</div><p class="small" id="verdictSub" data-i="verdictHint">ابدأ بالكتابة وستتحرك لوحة التحكم فوراً.</p></div>
+    </div>
+    <div id="findings"></div>
+    <div class="privacy" data-i="privacyNote">🔒 خصوصية صارمة: كلمة المرور لا تغادر جهازك. فحص التسريب يرسل أول 5 أحرف فقط من بصمة SHA-1 (نموذج k-anonymity من Have I Been Pwned)، ولا يمكن عكسها لمعرفة كلمتك.</div>
+    <button id="breachBtn" type="button" class="primary" style="width:100%" data-i="breachBtn">فحص التسريب الحي (Have I Been Pwned)</button>
+    <p class="small" id="breachOut" aria-live="polite" style="margin-top:10px"></p>
+  </section>
+
+  <!-- Crack times + composition -->
+  <section class="panel glass">
+    <h2><svg viewBox="0 0 24 24" fill="none" stroke="#ffb020" stroke-width="2"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg><span data-i="crackTitle">زمن الكسر التقديري</span></h2>
+    <p class="sub" data-i="crackSub">من عدد التخمينات الفعلي (بعد خصم الأنماط) ÷ سرعة هجوم معلنة. متوسط زمن النجاح = نصف فضاء البحث.</p>
+    <div id="crackBars"></div>
+    <h2 style="margin-top:22px"><svg viewBox="0 0 24 24" fill="none" stroke="#7c6cff" stroke-width="2"><path d="M12 3v9l7 4"/><circle cx="12" cy="12" r="9"/></svg><span data-i="compTitle">تركيبة الأحرف</span></h2>
+    <div class="gauge-wrap" style="margin-top:8px">
+      <svg id="donut" width="130" height="130" viewBox="0 0 130 130" aria-hidden="true"></svg>
+      <div id="compLegend" class="small" style="font-size:14.5px;line-height:2"></div>
+    </div>
+  </section>
+
+  <!-- Policy -->
+  <section class="panel glass">
+    <h2><svg viewBox="0 0 24 24" fill="none" stroke="#2ee59d" stroke-width="2"><path d="M9 12l2 2 4-5"/><circle cx="12" cy="12" r="9"/></svg><span data-i="polTitle">فاحص سياسة كلمات المرور</span></h2>
+    <p class="sub" data-i="polSub">قارن كلمتك بسياسة NIST SP 800-63B الحديثة أو سياسة مؤسسية صارمة، أو ابنِ سياستك بنفسك.</p>
+    <label for="preset" data-i="presetLabel">القالب</label>
+    <select id="preset">
+      <option value="nist">NIST SP 800-63B</option>
+      <option value="org" data-i="presetOrg">مؤسسية صارمة</option>
+      <option value="custom" data-i="presetCustom">مخصّصة</option>
+    </select>
+    <div id="policyControls" style="margin-top:12px">
+      <label for="minLen"><span data-i="minLen">الحد الأدنى للطول</span>: <b id="minLenVal">8</b></label>
+      <input id="minLen" type="range" min="4" max="32" value="8">
+      <label class="check"><input type="checkbox" id="reqUpper"><span data-i="reqUpper">حرف كبير مطلوب</span></label>
+      <label class="check"><input type="checkbox" id="reqLower"><span data-i="reqLower">حرف صغير مطلوب</span></label>
+      <label class="check"><input type="checkbox" id="reqDigit"><span data-i="reqDigit">رقم مطلوب</span></label>
+      <label class="check"><input type="checkbox" id="reqSymbol"><span data-i="reqSymbol">رمز مطلوب</span></label>
+      <label class="check"><input type="checkbox" id="blockCommon" checked><span data-i="blockCommon">حظر الكلمات الشائعة/المسرّبة</span></label>
+      <label class="check"><input type="checkbox" id="blockPersonal" checked><span data-i="blockPersonal">حظر المعلومات الشخصية</span></label>
+    </div>
+    <div id="policyOut" style="margin-top:12px"></div>
+  </section>
+
+  <!-- Generator -->
+  <section class="panel glass">
+    <h2><svg viewBox="0 0 24 24" fill="none" stroke="#38e1c6" stroke-width="2"><path d="M12 3l1.8 4.6L18 9l-4.2 1.4L12 15l-1.8-4.6L6 9l4.2-1.4z"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9z"/></svg><span data-i="genTitle">مولّد عبارات وكلمات المرور</span></h2>
+    <p class="sub" data-i="genSub">عشوائية تشفيرية حقيقية (crypto.getRandomValues) على جهازك. الإنتروبيا محسوبة بدقة من حجم القائمة/الأبجدية.</p>
+    <label for="genMode" data-i="genModeLabel">النوع</label>
+    <select id="genMode">
+      <option value="phrase" data-i="genPhrase">عبارة مرور (كلمات)</option>
+      <option value="random" data-i="genRandom">كلمة مرور عشوائية</option>
+    </select>
+    <div id="phraseOpts">
+      <label for="wordsCount" style="margin-top:12px"><span data-i="wordsCount">عدد الكلمات</span>: <b id="wordsVal">5</b></label>
+      <input id="wordsCount" type="range" min="3" max="10" value="5">
+      <div class="row">
+        <div><label for="sep" data-i="sepLabel">الفاصل</label><select id="sep"><option value="-">-</option><option value="_">_</option><option value=".">.</option><option value=" ">␣</option></select></div>
+        <label class="check shrink"><input type="checkbox" id="capWords" checked><span data-i="capWords">حرف كبير لكل كلمة</span></label>
+        <label class="check shrink"><input type="checkbox" id="addNum" checked><span data-i="addNum">رقم عشوائي</span></label>
+      </div>
+    </div>
+    <div id="randomOpts" style="display:none">
+      <label for="randLen" style="margin-top:12px"><span data-i="randLen">الطول</span>: <b id="randLenVal">16</b></label>
+      <input id="randLen" type="range" min="8" max="64" value="16">
+      <label class="check"><input type="checkbox" id="gUpper" checked><span data-i="gUpper">أحرف كبيرة A-Z</span></label>
+      <label class="check"><input type="checkbox" id="gLower" checked><span data-i="gLower">أحرف صغيرة a-z</span></label>
+      <label class="check"><input type="checkbox" id="gDigit" checked><span data-i="gDigit">أرقام 0-9</span></label>
+      <label class="check"><input type="checkbox" id="gSymbol" checked><span data-i="gSymbol">رموز !@#$…</span></label>
+      <label class="check"><input type="checkbox" id="gAmbig" checked><span data-i="gAmbig">استبعاد الملتبسة (0 O 1 l I)</span></label>
+    </div>
+    <div class="gen-out" id="genOut" dir="ltr">—</div>
+    <p class="small" id="genMeta" aria-live="polite"></p>
+    <div class="row">
+      <button id="genBtn" type="button" class="teal" data-i="genBtn">توليد جديد</button>
+      <button id="copyBtn" type="button" data-i="copyBtn">نسخ</button>
+      <button id="analyzeGen" type="button" data-i="analyzeGen">تحليلها في المحلّل</button>
+    </div>
+  </section>
+
+  <!-- History + log -->
+  <section class="panel glass">
+    <h2><svg viewBox="0 0 24 24" fill="none" stroke="#7c6cff" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg><span data-i="histTitle">سجل تحليلات الجلسة</span></h2>
+    <p class="sub" data-i="histSub">يُحفظ الرقم فقط (الدرجة/الطول/التسريب) — كلمات المرور نفسها لا تُحفظ أبداً.</p>
+    <div style="overflow:auto"><table><thead><tr><th data-i="hTime">الوقت</th><th data-i="hLen">الطول</th><th data-i="hScore">الدرجة</th><th data-i="hBits">بت فعلي</th><th data-i="hBreach">التسريب</th></tr></thead><tbody id="histBody"></tbody></table></div>
+    <h2 style="margin-top:20px"><span data-i="logTitle">سجل الأحداث</span></h2>
+    <div id="log"></div>
+  </section>
+
+  <!-- How to use -->
+  <section class="panel glass">
+    <h2><svg viewBox="0 0 24 24" fill="none" stroke="#ffb020" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span data-i="howTitle">طريقة الاستخدام</span></h2>
+    <ol id="howList" style="line-height:2.05;margin:0;padding-inline-start:22px"></ol>
+    <p class="small" data-i="honestNote">صدق المنهج: درجة القوة نموذج شفاف (إنتروبيا ناقص خصومات أنماط معلنة) وليست قياساً مخبرياً؛ زمن الكسر يعتمد على سرعات هجوم معلنة؛ فحص التسريب حقيقي من قاعدة Have I Been Pwned الحية.</p>
+  </section>
+</div>
+
+<footer class="glass">
+  <div><b>المبرمج مرتضى · Programmer Mortada</b></div>
+  <div><span data-i="contact">للتواصل</span>: 📸 <a href="https://instagram.com/hd34" target="_blank" rel="noopener">Instagram @hd34</a> · 📞 <a href="tel:+17633422732" dir="ltr">+17633422732</a> · 📞 <a href="tel:+447576061496" dir="ltr">+447576061496</a></div>
+</footer>
+</div>
+
+<button id="sabBtn" type="button" aria-label="Sabouna AI" aria-expanded="false" aria-controls="sabPanel">
+  <span class="eye l"><span class="pupil"></span></span><span class="eye r"><span class="pupil"></span></span>
+</button>
+<div id="sabPanel" class="glass" role="dialog" aria-label="Sabouna AI">
+  <div id="sabHead"><span>🔴 صابونة AI · Sabouna AI</span><button type="button" id="sabClose" aria-label="Close">✕</button></div>
+  <div id="sabMsgs" role="log" aria-live="polite"></div><p class="small" id="sabWarn" style="padding:0 14px;margin:8px 0 0"></p>
+  <div id="sabChips"></div>
+  <form id="sabForm"><input id="sabInput" type="text" autocomplete="off" aria-label="Sabouna AI question"><button type="submit" class="primary" aria-label="Send">➤</button></form>
+</div>
+<script>
+"use strict";
+/*CORE*/
+const COMMON=new Set(("123456 password 123456789 12345 12345678 qwerty 1234567 111111 1234567890 123123 abc123 1234 password1 iloveyou 1q2w3e4r 000000 qwerty123 zaq12wsx dragon sunshine princess letmein 654321 monkey 27653 1qaz2wsx 123321 qwertyuiop superman asdfghjkl football michael shadow master jennifer jordan hunter buster soccer harley batman andrew tigger charlie robert daniel thomas hockey ranger starwars klaster 112233 george computer michelle jessica pepper 1111 zxcvbn qazwsx 121212 freedom 7777777 passw0rd trustno1 starwars hello welcome admin login guest test demo iraq baghdad mortada murtaza ahmed ali hussein mohammed fatima zainab love123 secret summer winter spring autumn hello123 welcome1 admin123 root123 pass123 test123 demo123 changeme default qwerty1 p@ssw0rd p@ssword football1 baseball1 dragon1 monkey1 shadow1 master1 sunshine1 princess1 superman1 batman1").split(/\s+/));
+const DICT=("password passwd qwerty admin welcome login master dragon monkey football baseball sunshine princess superman batman shadow michael jennifer jordan hunter soccer hockey killer george charlie andrew daniel thomas robert jessica michelle pepper freedom hello summer love god sex secret angel demon devil king queen prince royal happy smile summer winter spring autumn fall night day sun moon star fire water earth wind rain snow storm thunder lightning ocean river mountain forest desert island bridge castle tower garden flower rose lily tiger lion wolf eagle shark horse dragon snake bear cat dog bird fish apple banana orange grape lemon mango peach cherry berry coffee tea sugar honey milk bread cheese pizza burger chicken happy birthday welcome hello please thanks sorry yes no maybe always never forever together alone free freedom power strong brave smart funny crazy wild sweet cute beautiful pretty handsome lovely darling honey baby sweetheart football soccer baseball hockey tennis golf racing speed turbo ninja warrior knight wizard witch vampire zombie ghost monster hero legend champion winner victory glory honor pride iraq baghdad basra erbil mosul arab muslim islam allah quran paradise hell heaven life death blood heart soul mind dream hope faith peace war battle army soldier police doctor teacher student school college university computer internet phone mobile camera music guitar piano song dance movie star actor singer artist painter writer book story magic crystal diamond gold silver copper iron steel stone rock wood glass paper plastic").split(/\s+/);
+const WORDS=[...new Set(("anchor apple arrow atlas autumn bacon badge bamboo banjo basil basket beacon bear berry birch biscuit blanket breeze bridge brook broom bubble bucket butter button cactus camel candle canyon carbon carpet carrot castle cedar chalk chamber cherry chess chestnut chicken chimney cinnamon circle citrus cliff clock cloud clover cobalt cocoa coconut coffee compass copper coral corner cotton coyote crane crater creek cricket crystal cupboard cushion cypress daisy dancer dandelion dawn delta desert diamond diary diesel dinosaur dolphin domino donkey doorbell dragon drawer dream drum dune dusk eagle easel echo eclipse elder elm ember emerald engine falcon feather fence fern festival fiddle fiesta fig filter finch firefly fjord flame flannel flask flax fleece flint flood flour flute foam fog foil forest fossil fountain foxglove freckle frost fruit fudge galaxy garden garlic garnet gazelle gem ginger giraffe glacier glade glass glove glow goat goblet goldfinch gondola goose gorge granite grape gravel grove guitar gull harbor harmony harvest hazel heather hedge helicopter heron herring hibiscus hickory hill hippo history hobby hockey holly honey honor horizon horn horse hotel hound house hover hubble hurricane husky hyacinth iceberg icicle icon igloo iguana image impala inch index indigo ink inlet insect iris iron island ivory ivy jacket jaguar jasmine jasper jelly jewel jungle juniper kangaroo kayak kettle keystone khaki kick kiln kindle kingfisher kite kitten kiwi knee knife koala ladder lagoon lake lamp lantern lapis larch laser latch laurel lava lavender lawn leaf leather ledger lemon lemming lemur lentil leopard lettuce level lever library lichen lilac lily lime linen lion lizard llama lobster locket lodge log cabin lollipop lotus luggage lumber lunar lunch lynx lyric macaw machine mackerel magnet magnolia mahogany maize mango mantle maple marble marigold marina marlin marmot marsh marten mason mast match meadow medal melon mentor mercury merlin mesa metal meteor metro mica midnight millet mimic mineral mint mirror mist mitten mocha mockingbird mole monarch monkey monsoon moonstone moose mosaic moss moth motion motor mound mountain mouse muffin mulberry mule mushroom music musket mustang mustard myrrh myrtle nectar needle neon nest nettle nickel nightingale nimble noble noodle north notch novel nugget nutmeg oak oasis oat ocean octopus ode oil olive olympic omelet onion onyx opal opera orbit orchard orchid organ oriole oryx osprey ostrich otter oven owl oxen oyster ozone paddle pagoda palace palm panda panel panther paper papaya parade parcel parchment parka parrot parsley parsnip pasture patch path patio patrol pattern pavement peach peanut pearl pebble pecan pedal pelican pencil penguin penny pepper perch perfume periwinkle petal pewter phantom pheasant phone photo piano pickle picnic pigeon pilot pine pink pioneer piper pirate pistol piston pitch pivot pizza plaid plain planet plank plant plasma plate plaza plum plume plunge pocket poem poet point polar police pollen polo pomelo pond pony poplar poppy porch porcupine port portal portrait posey poster potato pottery pouch pounce powder prairie praline prawn pretzel price pride primer prince prism prison private prize probe problem product profit program promise prompt proof prosper proud prowl prune public puddle puffin pulley pulp pulse puma pumpkin punch pupil puppy pure purple purse puzzle pyramid quail quake quartz queen quest quiche quick quiet quilt quiver quota rabbit raccoon racer radar radio raffle raft rage rail rain raisin rally ramp ranch random ranger rapid raptor rascal rash raspberry rattle raven ravine ray razor realm rebel rebus recipe record recycle reed reef reel referee reflect reform refuge regal region register reign reindeer relic relief rely remark remedy remote render renew rent repair repeat replica rescue research reserve resin resort resource rest result retina retreat return reunion reveal review reward rhapsody rhino rhyme rhythm ribbon rice rich riddle ridge rifle right rigid rigor rim ring rinse riot ripple risk ritual rival river rivet road roam roar roast robin robot robust rocket rodeo rogue role roller roman roof rookie room rooster root rope rosemary rosewood roster rotate rouble rough round route rover rowan royal rubble ruby rudder rug rugged ruin rule rumble rumor runic runner runway rural rush rust rustic rye saddle safari saffron sage sail salad salmon salon salsa salt salute salve sample sandal sapphire sardine sash satin sauce sauna savanna save savory sawyer saxophone scaffold scale scallop scalp scamper scan scarlet scene scent scepter schedule scholar school science scissors scooter scope score scout scrap screen screw script scrub sculpt seafoam seagull seal search season seat seaweed second secret sector secure sedan seed seek segment seismic select self seller seminary senate senior sense sensor sequel series sermon serpent serum serve sesame settee settle seven shade shadow shaft shale shallow shamrock shape shard share shark sharp shawl shear shed sheep sheet shelf shell sheriff shield shift shimmer shine ship shirt shoal shoe shoot shore short shout shovel show shower shred shrimp shrine shrub shuffle shy sickle side siege sieve sigh sight sigma signal silk silver similar simple sinatra singe single sink siren sister site sketch ski skill skin skirt skyline slab slack slate sled sleep sleet slice slide slight slim sling slip slope slot slow slug slush small smart smash smell smile smoke smooth snack snail snake snap snare snarl snatch sneak sneer sneeze sniff snip snoop snore snorkel snort snow snug soak soap soccer sock soda sofa soft soil solar soldier solid solo solution solve sonata song sonic soon soothe sorrel sorrow sort soul sound soup sour south space spade span spare spark sparrow spawn speak spear special speck speech speed spell spend sphere spice spider spike spin spine spiral spirit splash splendor split spoke sponge spoon sport spot spout spray spread spring sprout spruce spur square squash squat squeak squeeze squid squirrel stable stack stadium staff stage stair stake stalk stall stamp stand star starch stare stark start state static station statue status stay steady steak steal steam steel steep steer stem step stereo stern stew stick still sting stock stomach stone stoop stop store storm story stove straight strain strand strap straw stray stream street stress stretch stride strike string stripe stroke stroll strong structure struggle studio study stuff stump style suave subject submit suburb subway success sudden suffer sugar suggest suit sulfur sultry sumac summer summit sunbeam sundae sundry sunflower sunset sunshine super supper supreme surfer surge surplus surprise survey sushi suspect sustain swab swallow swamp swan swap swarm sway swear sweat sweep sweet swell swift swim swing switch sword syllable symbol symphony syrup system table tablet taboo tackle taco tactic tail tailor taint talent talk tall talon tame tandem tango tank tapir tarragon tart task taste tattoo taunt taxi teak teal team tear tease teakwood teddy teem teen teeter teflon tell temper temple tempo tempt tenant tender tennis tenor tense tent tepee tequila term terrace terror test text textile thank thatch thaw theater theme theory therapy thermal thick thief thigh thin thing think third thistle thorn thorough thought thousand thrash thread threat three thrill thrive throat throne throw thrush thrust thud thumb thunder ticket tide tiger tight tile till timber time tin tingle tint tiny tip tire tissue title toast tobacco today toddle toe toffee toga toilet token told toll tomato tomb tomorrow ton tone tongue tonic tonight tool tooth topaz topic topple torch tornado torrent tortoise toss total totem touch tough tour towel tower town toy trace track tractor trade trail train trait tramp trance trap trash travel tray tread treasure treat tree trek trench trend trial tribe trick trident trigger trill trim trio trip troop trophy tropic trot trout trove truce truck true trumpet trunk trust truth try tulip tumble tuna tundra tunnel turkey turmeric turnip turtle tutor tuxedo tweed tweeter twig twilight twill twin twine twinkle twirl twist twitch two tycoon type typhoon typical tyrant").split(/\s+/))];
+const KB_ROWS=["1234567890","qwertyuiop","asdfghjkl","zxcvbnm","1qaz","2wsx","3edc","4rfv","5tgb","6yhn","7ujm","8ik","9ol","0p","!qaz","@wsx","#edc","$rfv","%tgb","^yhn","&ujm","*ik","(ol",")p","qweasdzxc"];
+function classesOf(pw){let lo=0,up=0,di=0,sy=0,un=0,ar=0,punct=0;for(const c of pw){const cp=c.codePointAt(0);if(c>="a"&&c<="z")lo++;else if(c>="A"&&c<="Z")up++;else if((c>="0"&&c<="9")||(cp>=0x660&&cp<=0x669)||(cp>=0x6F0&&cp<=0x6F9))di++;else if(cp>=0x600&&cp<=0x6FF)ar++;else if(cp<128){sy++;if(c!==" "&&c!=="\t")punct++;}else un++;}return{lo,up,di,sy,un,ar,punct};}
+function poolSize(cl){let p=0;if(cl.lo)p+=26;if(cl.up)p+=26;if(cl.di)p+=10;if(cl.sy)p+=33;if(cl.ar)p+=40;if(cl.un)p+=60;return p;}
+function leetNorm(s){return s.toLowerCase().replace(/[@4]/g,"a").replace(/0/g,"o").replace(/[1!|]/g,"i").replace(/3/g,"e").replace(/\$/g,"s").replace(/7/g,"t").replace(/5/g,"s").replace(/8/g,"b");}
+function normSeqChar(c){const cp=c.codePointAt(0);if(cp>=0x660&&cp<=0x669)return String(cp-0x660);if(cp>=0x6F0&&cp<=0x6F9)return String(cp-0x6F0);return c.toLowerCase();}
+function maxRun(pw,mode){const a=[...pw];if(!a.length)return 0;let best=1,cur=1,dir=0;for(let i=1;i<a.length;i++){if(mode==="same"){cur=a[i]===a[i-1]?cur+1:1;}else{const x=normSeqChar(a[i-1]),y=normSeqChar(a[i]);const alnum=/[a-z0-9]/.test(x)&&/[a-z0-9]/.test(y)&&((/[a-z]/.test(x)&&/[a-z]/.test(y))||(/[0-9]/.test(x)&&/[0-9]/.test(y)));const d=y.charCodeAt(0)-x.charCodeAt(0);if(alnum&&(d===1||d===-1)){if(dir===d)cur++;else{cur=2;dir=d;}}else{cur=1;dir=0;}}if(cur>best)best=cur;}return best;}
+function maxStep2(pw){const a=[...pw].map(normSeqChar);let best=1,cur=1,dir=0;for(let i=1;i<a.length;i++){const d=a[i].charCodeAt(0)-a[i-1].charCodeAt(0);const ok=/[a-z0-9]/.test(a[i])&&/[a-z0-9]/.test(a[i-1])&&(d===2||d===-2);if(ok){if(dir===d)cur++;else{cur=2;dir=d;}}else{cur=1;dir=0;}if(cur>best)best=cur;}return best;}
+function keyboardWalk(pw){const s=pw.toLowerCase();let best=0;for(const row of KB_ROWS){for(const r of[row,[...row].reverse().join("")]){let cur=0;for(let i=0;i<s.length;i++){if(i>0&&r.indexOf(s[i])===r.indexOf(s[i-1])+1&&r.includes(s[i]))cur++;else cur=r.includes(s[i])?1:0;if(cur>best)best=cur;}}}return best;}
+function repeatedPattern(pw){for(let k=1;k<=pw.length/2;k++){const unit=pw.slice(0,k);if(unit.repeat(Math.ceil(pw.length/k)).slice(0,pw.length)===pw&&pw.length>=k*2)return unit;}return null;}
+function analyze(pw,personal){
+  const len=[...pw].length, cl=classesOf(pw), pool=poolSize(cl);
+  const naive=len&&pool?len*Math.log2(pool):0;
+  const findings=[];let penalty=0;
+  const low=pw.toLowerCase(), norm=leetNorm(pw);
+  const isCommon=COMMON.has(low)||COMMON.has(norm);
+  if(isCommon){findings.push({sev:"bad",code:"common"});}
+  let dictHits=[];for(const w of DICT){if(w.length>=4&&(low.includes(w)||norm.includes(w))&&!dictHits.includes(w))dictHits.push(w);}dictHits.sort((x,y)=>y.length-x.length);dictHits=dictHits.filter((w,i)=>!dictHits.slice(0,i).some(o=>o.includes(w)));
+  if(dictHits.length&&!isCommon){const p=Math.min(36,dictHits.length*14);penalty+=p;findings.push({sev:"warn",code:"dict",data:dictHits.slice(0,3).join(", "),bits:p});}
+  const seq=maxRun(pw,"seq");if(seq>=3){const p=(seq-2)*7;penalty+=p;findings.push({sev:"warn",code:"seq",data:seq,bits:p});}
+  const same=maxRun(pw,"same");if(same>=3){const p=(same-2)*6;penalty+=p;findings.push({sev:"warn",code:"repeat",data:same,bits:p});}
+  const rep=repeatedPattern(pw);if(rep&&len>=6){penalty+=14;findings.push({sev:"warn",code:"pattern",data:rep,bits:14});}
+  const step2=maxStep2(pw);if(step2>=4&&seq<3){const p=(step2-2)*5;penalty+=p;findings.push({sev:"warn",code:"seq",data:step2,bits:p});}
+  const kb=keyboardWalk(pw);if(kb>=4){const p=10+(kb-4)*4;penalty+=p;findings.push({sev:"warn",code:"keyboard",data:kb,bits:p});}
+  const year=pw.match(/(19|20)\d{2}/);const date=pw.match(/\b(19|20)\d{2}[\/.\-](0?[1-9]|1[0-2])[\/.\-](0?[1-9]|[12]\d|3[01])\b/)||pw.match(/\b(0?[1-9]|[12]\d|3[01])[\/.\-](0?[1-9]|1[0-2])[\/.\-](\d{2,4})\b/)||pw.match(/^(0?[1-9]|[12]\d|3[01])(0?[1-9]|1[0-2])((19|20)\d{2})$/);
+  if(date){penalty+=16;findings.push({sev:"warn",code:"date",bits:16});}
+  else if(year){penalty+=9;findings.push({sev:"warn",code:"year",data:year[0],bits:9});}
+  let personalHit=false;
+  if(personal){for(const tok of personal.toLowerCase().split(/[\s,;\/|]+/).filter(t=>t.length>=3)){if(low.includes(tok)||norm.includes(leetNorm(tok))){personalHit=true;break;}}}
+  if(personalHit){penalty+=18;findings.push({sev:"bad",code:"personal",bits:18});}
+  if(/^[A-Z][a-z]+[0-9]*[^a-zA-Z0-9]?$/.test(pw)&&dictHits.length){penalty+=6;findings.push({sev:"info",code:"structure",bits:6});}
+  if(len>0&&len<8)findings.push({sev:"bad",code:"short",data:len});
+  if(len>=16)findings.push({sev:"good",code:"long",data:len});
+  const classCount=[cl.lo,cl.up,cl.di,cl.sy,cl.un].filter(x=>x>0).length;
+  if(len>=8&&classCount===1)findings.push({sev:"warn",code:"oneclass"});
+  let eff=Math.max(0,naive-penalty);
+  if(isCommon)eff=Math.min(eff,10);
+  if(rep&&len>=6){const unitBits=[...rep].length*(pool?Math.log2(pool):0)+Math.log2(Math.max(2,Math.round(len/[...rep].length)));if(unitBits<eff){findings.push({sev:"info",code:"patternCap",data:rep,bits:Math.round(eff-unitBits)});eff=unitBits;}}
+  const tokens=pw.split(/[-_.\s]+/).filter(Boolean);
+  if(tokens.length>=3){const wordSet=new Set(WORDS);let wc=0,numTok=0;for(const tk of tokens){if(wordSet.has(tk.toLowerCase()))wc++;else if(/^\d{1,4}$/.test(tk))numTok++;}
+    if(wc>=3&&wc+numTok===tokens.length){const pb=wc*Math.log2(WORDS.length)+(numTok?Math.log2(100):0);if(pb<eff){findings.push({sev:"info",code:"passphrase",data:wc,bits:Math.round(eff-pb)});eff=pb;}}}
+  const pts=[[0,0],[20,12],[28,25],[40,45],[55,62],[70,78],[85,90],[100,100]];
+  let score=100;for(let i=1;i<pts.length;i++){if(eff<=pts[i][0]){const[x0,y0]=pts[i-1],[x1,y1]=pts[i];score=y0+(y1-y0)*(eff-x0)/(x1-x0);break;}}
+  if(isCommon)score=Math.min(score,8);
+  if(personalHit)score=Math.min(score,40);
+  score=len?Math.round(Math.max(0,Math.min(100,score))):0;
+  const guesses=Math.pow(2,eff);
+  return{len,cl,pool,naive,penalty,eff,score,guesses,log10:eff*Math.log10(2),findings,isCommon,personalHit,classCount,dictHits};
+}
+const CRACK=[{id:"onlineThrottled",rate:100/3600},{id:"online",rate:10},{id:"offlineSlow",rate:10000},{id:"offlineFast",rate:1e10}];
+function crackSeconds(eff,rate){return Math.pow(2,eff)/2/rate;}
+function fmtDuration(sec,lang){
+  if(!isFinite(sec))return"∞";
+  const u=lang==="ar"?[[31557600,"سنة"],[2592000,"شهر"],[86400,"يوم"],[3600,"ساعة"],[60,"دقيقة"],[1,"ثانية"]]:[[31557600,"years"],[2592000,"months"],[86400,"days"],[3600,"hours"],[60,"minutes"],[1,"seconds"]];
+  if(sec<1)return lang==="ar"?"أقل من ثانية":"< 1 second";
+  for(const[s,name]of u){if(sec>=s){const v=sec/s;if(v>=1e12)return (lang==="ar"?"أكثر من ":"over ")+v.toExponential(1)+" "+name;return (v>=100?Math.round(v).toLocaleString(lang==="ar"?"ar-EG":"en-US"):v.toFixed(v<10?1:0))+" "+name;}}
+  return sec.toFixed(0)+" s";
+}
+function policyCheck(a,pw,pol,breachCount,personalProvided){
+  const rules=[];
+  rules.push({id:"minLen",pass:a.len>=pol.minLen,detail:pol.minLen});
+  if(pol.reqUpper)rules.push({id:"upper",pass:a.cl.up>0});
+  if(pol.reqLower)rules.push({id:"lower",pass:a.cl.lo>0});
+  if(pol.reqDigit)rules.push({id:"digit",pass:a.cl.di>0});
+  if(pol.reqSymbol)rules.push({id:"symbol",pass:a.cl.punct>0});
+  if(pol.blockCommon)rules.push({id:"common",pass:a.isCommon||breachCount>0?false:(breachCount===null||breachCount===undefined?null:true),detail:breachCount});
+  if(pol.blockPersonal)rules.push({id:"personal",pass:a.personalHit?false:(personalProvided?true:null)});
+  const passed=rules.filter(r=>r.pass===true).length,decided=rules.filter(r=>r.pass!==null).length,unknown=rules.length-decided;
+  return{rules,passed,total:rules.length,decided,unknown,pct:decided?Math.round(passed/decided*100):0};
+}
+function randInt(n){const max=Math.floor(4294967296/n)*n;const buf=new Uint32Array(1);let x;do{crypto.getRandomValues(buf);x=buf[0];}while(x>=max);return x%n;}
+function genPassphrase(nWords,sep,cap,addNum){
+  const words=[];for(let i=0;i<nWords;i++){let w=WORDS[randInt(WORDS.length)];if(cap)w=w[0].toUpperCase()+w.slice(1);words.push(w);}
+  let out=words.join(sep);let bits=nWords*Math.log2(WORDS.length);
+  if(addNum){out+=sep+String(randInt(100)).padStart(2,"0");bits+=Math.log2(100);}
+  return{value:out,bits,listSize:WORDS.length};
+}
+function genRandom(len,opts){
+  const sets=[];if(opts.upper)sets.push("ABCDEFGHJKLMNPQRSTUVWXYZ"+(opts.ambig?"":"IO"));if(opts.lower)sets.push("abcdefghijkmnpqrstuvwxyz"+(opts.ambig?"":"lo"));if(opts.digit)sets.push("23456789"+(opts.ambig?"":"01"));if(opts.symbol)sets.push("!@#$%^&*()-_=+[]{}<>?");
+  const alpha=sets.join("");if(!alpha)return{value:"",bits:0,alphaSize:0};
+  let out="",tries=0;
+  do{out="";for(let i=0;i<len;i++)out+=alpha[randInt(alpha.length)];tries++;}
+  while(tries<500&&!sets.every(set=>[...out].some(c=>set.includes(c))));
+  let pAll=0;const n=sets.length;
+  for(let mask=0;mask<(1<<n);mask++){let removed=0,bitsSet=0;for(let i=0;i<n;i++)if(mask>>i&1){removed+=sets[i].length;bitsSet++;}pAll+=(bitsSet%2?-1:1)*Math.pow((alpha.length-removed)/alpha.length,len);}
+  return{value:out,bits:len*Math.log2(alpha.length)+Math.log2(Math.max(pAll,1e-12)),alphaSize:alpha.length};
+}
+/*ENDCORE*/
+const I18N={
+ar:{field:"أمن سيبراني دفاعي · Defensive Cybersecurity",title:"استوديو قوة كلمات المرور وفحص التسريب",tagline:"حلّل كلمة مرورك محلياً بالكامل: إنتروبيا حقيقية، كشف أنماط، زمن كسر محسوب، وفحص تسريب حي بنموذج k-anonymity — ثم ولّد عبارة مرور قوية بثوانٍ.",credit:"المبرمج مرتضى",expJson:"تصدير تقرير JSON",expCsv:"تصدير سجل CSV",anTitle:"محلّل كلمة المرور",anSub:"اكتب أي كلمة مرور للتجربة — التحليل يحدث على جهازك فقط ولا يُخزَّن ولا يُرسَل أي حرف منها.",pwLabel:"كلمة المرور (للتجربة المحلية فقط)",clear:"مسح",personalLabel:"معلومة شخصية للفحص (اختياري: اسم/سنة ميلاد)",verdictHint:"ابدأ بالكتابة وستتحرك لوحة التحكم فوراً.",privacyNote:"🔒 خصوصية صارمة: كلمة المرور لا تغادر جهازك. فحص التسريب يرسل أول 5 أحرف فقط من بصمة SHA-1 (نموذج k-anonymity من Have I Been Pwned)، ولا يمكن عكسها لمعرفة كلمتك.",breachBtn:"فحص التسريب الحي (Have I Been Pwned)",crackTitle:"زمن الكسر التقديري",crackSub:"من عدد التخمينات الفعلي (بعد خصم الأنماط) ÷ سرعة هجوم معلنة. متوسط زمن النجاح = نصف فضاء البحث.",compTitle:"تركيبة الأحرف",polTitle:"فاحص سياسة كلمات المرور",polSub:"قارن كلمتك بسياسة NIST SP 800-63B (8 أحرف مع تحقق بخطوتين، و15 كعامل وحيد في إصدار 2025) أو سياسة مؤسسية صارمة، أو ابنِ سياستك بنفسك.",presetLabel:"القالب",presetOrg:"مؤسسية صارمة",presetCustom:"مخصّصة",minLen:"الحد الأدنى للطول",reqUpper:"حرف كبير مطلوب",reqLower:"حرف صغير مطلوب",reqDigit:"رقم مطلوب",reqSymbol:"رمز مطلوب",blockCommon:"حظر الكلمات الشائعة/المسرّبة",blockPersonal:"حظر المعلومات الشخصية",genTitle:"مولّد عبارات وكلمات المرور",genSub:"عشوائية تشفيرية حقيقية (crypto.getRandomValues) على جهازك. الإنتروبيا محسوبة بدقة من حجم القائمة/الأبجدية.",genModeLabel:"النوع",genPhrase:"عبارة مرور (كلمات)",genRandom:"كلمة مرور عشوائية",wordsCount:"عدد الكلمات",sepLabel:"الفاصل",capWords:"حرف كبير لكل كلمة",addNum:"رقم عشوائي",randLen:"الطول",gUpper:"أحرف كبيرة A-Z",gLower:"أحرف صغيرة a-z",gDigit:"أرقام 0-9",gSymbol:"رموز !@#$…",gAmbig:"استبعاد الملتبسة (0 O 1 l I)",genBtn:"توليد جديد",copyBtn:"نسخ",analyzeGen:"تحليلها في المحلّل",histTitle:"سجل تحليلات الجلسة",histSub:"يُحفظ الرقم فقط (الدرجة/الطول/التسريب) — كلمات المرور نفسها لا تُحفظ أبداً.",hTime:"الوقت",hLen:"الطول",hScore:"الدرجة",hBits:"بت فعلي",hBreach:"التسريب",logTitle:"سجل الأحداث",howTitle:"طريقة الاستخدام",honestNote:"صدق المنهج: درجة القوة نموذج شفاف (إنتروبيا ناقص خصومات أنماط معلنة) وليست قياساً مخبرياً؛ زمن الكسر يعتمد على سرعات هجوم معلنة؛ فحص التسريب حقيقي من قاعدة Have I Been Pwned الحية.",contact:"للتواصل",
+kScore:"درجة القوة /100",kEff:"إنتروبيا فعلية (بت)",kNaive:"إنتروبيا خام (بت)",kGuess:"تخمينات log₁₀",kLen:"الطول",kPool:"حجم الأبجدية",kPen:"خصومات أنماط (بت)",kBreach:"مرات الظهور بالتسريبات",
+vEmpty:"بانتظار كلمة مرور…",v0:"كارثية — غيّرها فوراً",v1:"ضعيفة جداً",v2:"ضعيفة",v3:"متوسطة",v4:"قوية",v5:"ممتازة — حصن 🏰",
+fCommon:"كلمة مرور شائعة/معروفة للمهاجمين — تُخمَّن في أول المحاولات.",fDict:d=>`تحتوي كلمة قاموسية (${d}) — خصم إنتروبيا.`,fSeq:d=>`تسلسل متتالٍ بطول ${d} (مثل abc/123) يسهّل التخمين.`,fRepeat:d=>`تكرار نفس الحرف ${d} مرات متتالية.`,fPattern:d=>`نمط مكرر «${d}» يقلّل فضاء البحث كثيراً.`,fKeyboard:d=>`مشية لوحة مفاتيح بطول ${d} (مثل qwerty).`,fDate:"تحتوي تاريخاً كاملاً — المهاجمون يجرّبون التواريخ مبكراً.",fYear:d=>`تحتوي سنة ${d} — تُخمَّن مبكراً جداً.`,fPersonal:"تحتوي معلومة شخصية عنك — خطر عالٍ إن عرفك المهاجم.",fShort:d=>`قصيرة جداً (${d} أحرف) — الحد الأدنى الحديث 8، والأفضل 14+.`,fLong:d=>`طول ممتاز (${d} حرفاً) — الطول أقوى عامل قوة.`,fOneclass:"صنف أحرف واحد فقط — نوّع أو زِد الطول كثيراً.",fStructure:"بنية متوقعة (كلمة بحرف كبير + رقم/رمز أخير) — أول ما يجرّبه المهاجم.",fPassphrase:d=>`عبارة مرور من ${d} كلمات قاموسية — إنتروبيتها الحقيقية من عدد الكلمات لا من الأحرف.`,fPatternCap:"سقف النمط المكرر: التكرار لا يضيف قوة حقيقية.",polUnknown:"غير مفحوصة بعد",genEmpty:"⚠️ اختر صنف أحرف واحداً على الأقل للتوليد.",sabWarn:"⚠️ لا تلصق كلمة مرورك هنا — اسأل عن الدرجة وسأقرأها محلياً.",compAr:"عربية",
+breachNone:"لم تُفحص بعد",breachChecking:"جارٍ الفحص الحي… (يُرسل 5 أحرف فقط من البصمة)",breachClean:"✅ غير موجودة في قاعدة التسريبات المعروفة (فحص حي الآن). هذا لا يعني أنها قوية بالضرورة — انظر الدرجة.",breachFound:n=>`🚨 موجودة في التسريبات ${n.toLocaleString("ar-EG")} مرة! لا تستخدمها أبداً في أي حساب.`,breachErr:"⚠️ تعذّر الاتصال بخدمة الفحص الآن — لم يُرسَل أي شيء من كلمتك. حاول لاحقاً.",breachEmpty:"اكتب كلمة مرور أولاً ثم افحص التسريب.",
+cOnlineThrottled:"متصل + تقييد (100/ساعة)",cOnline:"متصل بلا تقييد (10/ث)",cOfflineSlow:"غير متصل، هاش بطيء bcrypt (10 آلاف/ث)",cOfflineFast:"غير متصل، هاش سريع GPU (10 مليارات/ث)",
+compLo:"صغيرة",compUp:"كبيرة",compDi:"أرقام",compSy:"رموز",compUn:"يونيكود",
+polMinLen:d=>`الطول ≥ ${d}`,polUpper:"حرف كبير",polLower:"حرف صغير",polDigit:"رقم",polSymbol:"رمز",polCommon:"ليست شائعة/مسرّبة",polPersonal:"بلا معلومة شخصية",polPass:"ناجحة",polFail:"فاشلة",polSummary:(p,t)=>`اجتازت ${p} من ${t} قاعدة`,
+genMetaPhrase:(bits,n)=>`إنتروبيا دقيقة ${bits.toFixed(1)} بت من قائمة ${n.toLocaleString("ar-EG")} كلمة حقيقية مضمّنة.`,genMetaRandom:(bits,n)=>`إنتروبيا دقيقة ${bits.toFixed(1)} بت من أبجدية ${n} رمزاً.`,copied:"✅ نُسخت — الصقها في مدير كلمات مرورك ولا تشاركها.",copyFail:"تعذّر النسخ التلقائي — انسخها يدوياً.",
+how:["اكتب كلمة مرور للتجربة في المحلّل وشاهد لوحة التحكم والدرجة والنتائج تتحرك فوراً.","أضف معلومة شخصية (اسمك/سنة ميلادك) لترى إن كانت كلمتك تحتويها — كل شيء محلي.","اضغط «فحص التسريب الحي» لمعرفة إن ظهرت كلمتك في تسريبات حقيقية، دون إرسالها أبداً.","قارن كلمتك بسياسة NIST أو سياسة مؤسستك في فاحص السياسات.","ولّد عبارة مرور من 5 كلمات أو أكثر، انسخها إلى مدير كلمات مرور، وفعّل التحقق بخطوتين (2FA) دائماً."],
+logReady:"الاستوديو جاهز — التحليل محلي بالكامل.",logBreach:n=>n>0?`فحص تسريب: موجودة ${n} مرة.`:"فحص تسريب: غير موجودة.",logGen:"وُلّدت كلمة/عبارة جديدة بعشوائية تشفيرية.",logExport:"صُدّر تقرير (بلا كلمة المرور نفسها).",
+sabHello:"أهلاً! أنا صابونة AI 🔴 اسألني عن قوة كلمتك الحالية، فحص التسريب، سياسة NIST، أو كيف تولّد عبارة مرور قوية.",sabPh:"اسأل صابونة AI…",thinking:"صابونة تفكّر",unavail:"عذراً، خدمة صابونة العامة غير متاحة الآن. اسألني عن هذا المشروع وسأجيب محلياً فوراً.",
+chips:["ما درجة كلمتي الحالية؟","كيف يعمل فحص التسريب بأمان؟","ما سياسة NIST؟","كيف أبني كلمة مرور قوية؟"]},
+en:{field:"Defensive Cybersecurity · أمن سيبراني دفاعي",title:"Password Strength & Breach Check Studio",tagline:"Analyze your password fully locally: real entropy, pattern detection, computed crack times, and a live k-anonymity breach check — then generate a strong passphrase in seconds.",credit:"المبرمج مرتضى",expJson:"Export JSON report",expCsv:"Export history CSV",anTitle:"Password Analyzer",anSub:"Type any password to test — analysis happens only on your device; nothing is stored or sent.",pwLabel:"Password (local testing only)",clear:"Clear",personalLabel:"Personal info to check (optional: name/birth year)",verdictHint:"Start typing and the dashboard moves instantly.",privacyNote:"🔒 Strict privacy: your password never leaves your device. The breach check sends only the first 5 characters of its SHA-1 hash (Have I Been Pwned k-anonymity model), which cannot be reversed to reveal it.",breachBtn:"Live breach check (Have I Been Pwned)",crackTitle:"Estimated Crack Time",crackSub:"From the real guess count (after pattern penalties) ÷ a declared attack speed. Average success = half the search space.",compTitle:"Character Composition",polTitle:"Password Policy Checker",polSub:"Compare your password against NIST SP 800-63B (8 chars with MFA, 15 as a single factor in the 2025 revision), a strict corporate policy, or build your own.",presetLabel:"Preset",presetOrg:"Strict corporate",presetCustom:"Custom",minLen:"Minimum length",reqUpper:"Uppercase required",reqLower:"Lowercase required",reqDigit:"Digit required",reqSymbol:"Symbol required",blockCommon:"Block common/breached passwords",blockPersonal:"Block personal info",genTitle:"Passphrase & Password Generator",genSub:"Real cryptographic randomness (crypto.getRandomValues) on your device. Entropy computed exactly from list/alphabet size.",genModeLabel:"Type",genPhrase:"Passphrase (words)",genRandom:"Random password",wordsCount:"Word count",sepLabel:"Separator",capWords:"Capitalize each word",addNum:"Random number",randLen:"Length",gUpper:"Uppercase A-Z",gLower:"Lowercase a-z",gDigit:"Digits 0-9",gSymbol:"Symbols !@#$…",gAmbig:"Exclude ambiguous (0 O 1 l I)",genBtn:"Generate new",copyBtn:"Copy",analyzeGen:"Analyze it",histTitle:"Session Analysis History",histSub:"Only numbers are kept (score/length/breach) — passwords themselves are never stored.",hTime:"Time",hLen:"Length",hScore:"Score",hBits:"Effective bits",hBreach:"Breach",logTitle:"Event Log",howTitle:"How to Use",honestNote:"Honest method: the strength score is a transparent model (entropy minus declared pattern penalties), not a lab measurement; crack times use declared attack speeds; the breach check is real, from the live Have I Been Pwned database.",contact:"Contact",
+kScore:"Strength score /100",kEff:"Effective entropy (bits)",kNaive:"Raw entropy (bits)",kGuess:"Guesses log₁₀",kLen:"Length",kPool:"Alphabet size",kPen:"Pattern penalties (bits)",kBreach:"Times seen in breaches",
+vEmpty:"Waiting for a password…",v0:"Catastrophic — change it now",v1:"Very weak",v2:"Weak",v3:"Fair",v4:"Strong",v5:"Excellent — a fortress 🏰",
+fCommon:"A common/known password — guessed in the first attempts.",fDict:d=>`Contains a dictionary word (${d}) — entropy penalty applied.`,fSeq:d=>`Sequential run of length ${d} (like abc/123) is easy to guess.`,fRepeat:d=>`Same character repeated ${d} times in a row.`,fPattern:d=>`Repeated pattern "${d}" shrinks the search space a lot.`,fKeyboard:d=>`Keyboard walk of length ${d} (like qwerty).`,fDate:"Contains a full date — attackers try dates early.",fYear:d=>`Contains the year ${d} — guessed very early.`,fPersonal:"Contains your personal info — high risk if the attacker knows you.",fShort:d=>`Too short (${d} chars) — modern minimum is 8, best is 14+.`,fLong:d=>`Excellent length (${d} chars) — length is the strongest factor.`,fOneclass:"Only one character class — diversify or add much more length.",fStructure:"Predictable structure (Capitalized word + trailing digit/symbol) — the first thing attackers try.",fPassphrase:d=>`Passphrase of ${d} dictionary words — its real entropy comes from the word count, not the characters.`,fPatternCap:"Repeated-pattern cap: repetition adds no real strength.",polUnknown:"not checked yet",genEmpty:"⚠️ Choose at least one character class to generate.",sabWarn:"⚠️ Do not paste your password here — ask about the score and I will read it locally.",compAr:"Arabic",
+breachNone:"Not checked yet",breachChecking:"Checking live… (only 5 hash characters are sent)",breachClean:"✅ Not found in the known breach database (live check just now). That alone does not make it strong — see the score.",breachFound:n=>`🚨 Seen in breaches ${n.toLocaleString("en-US")} times! Never use it on any account.`,breachErr:"⚠️ Could not reach the check service right now — nothing of your password was sent. Try later.",breachEmpty:"Type a password first, then run the breach check.",
+cOnlineThrottled:"Online + throttled (100/hr)",cOnline:"Online unthrottled (10/s)",cOfflineSlow:"Offline, slow hash bcrypt (10k/s)",cOfflineFast:"Offline, fast hash GPU (10B/s)",
+compLo:"Lowercase",compUp:"Uppercase",compDi:"Digits",compSy:"Symbols",compUn:"Unicode",
+polMinLen:d=>`Length ≥ ${d}`,polUpper:"Uppercase",polLower:"Lowercase",polDigit:"Digit",polSymbol:"Symbol",polCommon:"Not common/breached",polPersonal:"No personal info",polPass:"pass",polFail:"fail",polSummary:(p,t)=>`Passed ${p} of ${t} rules`,
+genMetaPhrase:(bits,n)=>`Exact entropy ${bits.toFixed(1)} bits from a real embedded list of ${n.toLocaleString("en-US")} words.`,genMetaRandom:(bits,n)=>`Exact entropy ${bits.toFixed(1)} bits from a ${n}-symbol alphabet.`,copied:"✅ Copied — paste it into your password manager and never share it.",copyFail:"Auto-copy failed — copy it manually.",
+how:["Type a test password in the analyzer and watch the dashboard, score and findings move instantly.","Add personal info (your name/birth year) to see if your password contains it — everything stays local.","Press the live breach check to learn whether your password appeared in real breaches, without ever sending it.","Compare your password against the NIST policy or your organization's policy in the policy checker.","Generate a passphrase of 5+ words, save it in a password manager, and always enable two-factor authentication (2FA)."],
+logReady:"Studio ready — analysis is fully local.",logBreach:n=>n>0?`Breach check: seen ${n} times.`:"Breach check: not found.",logGen:"Generated a new password/passphrase with cryptographic randomness.",logExport:"Exported a report (without the password itself).",
+sabHello:"Hi! I am Sabouna AI 🔴 Ask me about your current password score, the breach check, the NIST policy, or how to build a strong password.",sabPh:"Ask Sabouna AI…",thinking:"Sabouna is thinking",unavail:"Sorry, the general Sabouna service is unavailable right now. Ask about this project and I will answer locally at once.",
+chips:["What is my current score?","How is the breach check safe?","What is the NIST policy?","How do I build a strong password?"]}
+};
+let lang="ar", breachCount=null, breachFor="", history=[], generated="", lastGen=null, breachState=null;
+const $=id=>document.getElementById(id);
+const t=()=>I18N[lang];
+const ICONS=['<path d="M12 3l7 4v5c0 5-3 8-7 9-4-1-7-4-7-9V7z"/><path d="M9 12l2 2 4-4"/>','<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>','<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/>','<path d="M5 19L19 5M5 5h.01M19 19h.01"/>','<path d="M4 7h16M4 12h16M4 17h10"/>','<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8" stroke-dasharray="4 3"/>','<path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L2.6 17a2 2 0 001.7 3h15.4a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/>','<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>'];
+const KPI_DEFS=[["kScore","#38e1c6"],["kEff","#7c6cff"],["kNaive","#9fb0d8"],["kGuess","#ffb020"],["kLen","#2ee59d"],["kPool","#38e1c6"],["kPen","#ff4d6d"],["kBreach","#ff4d6d"]];
+function buildKpis(){$("kpis").innerHTML=KPI_DEFS.map((d,i)=>`<div class="kpi glass" style="animation-delay:${i*60}ms"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="${d[1]}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONS[i]}</svg><div class="v" id="kpi${i}">—</div><div class="l">${t()[d[0]]}</div></div>`).join("");}
+function logEvent(msg){const el=$("log");const time=new Date().toLocaleTimeString(lang==="ar"?"ar-EG":"en-GB");el.innerHTML=`<div><b>${time}</b> · ${msg}</div>`+el.innerHTML;while(el.children.length>40)el.removeChild(el.lastChild);}
+function verdictText(a){if(!a.len)return t().vEmpty;if(breachCount>0&&breachFor===$("pw").value)return t().v0;const s=a.score;return s<15?t().v0:s<35?t().v1:s<55?t().v2:s<72?t().v3:s<90?t().v4:t().v5;}
+function findingText(f){const m={common:t().fCommon,dict:t().fDict,seq:t().fSeq,repeat:t().fRepeat,pattern:t().fPattern,keyboard:t().fKeyboard,date:()=>t().fDate,year:t().fYear,personal:()=>t().fPersonal,short:t().fShort,long:t().fLong,oneclass:()=>t().fOneclass,structure:()=>t().fStructure,passphrase:t().fPassphrase,patternCap:()=>t().fPatternCap};return m[f.code]?m[f.code](f.data):f.code;}
+function currentPolicy(){return{minLen:+$("minLen").value,reqUpper:$("reqUpper").checked,reqLower:$("reqLower").checked,reqDigit:$("reqDigit").checked,reqSymbol:$("reqSymbol").checked,blockCommon:$("blockCommon").checked,blockPersonal:$("blockPersonal").checked};}
+function render(){
+  const pw=$("pw").value, a=analyze(pw,$("personal").value);
+  const bc=(breachFor===pw)?breachCount:null;
+  let score=a.score; if(bc>0)score=Math.min(score,10);
+  const vals=[a.len?score:"—",a.len?a.eff.toFixed(1):"—",a.len?a.naive.toFixed(1):"—",a.len?a.log10.toFixed(1):"—",a.len||"—",a.pool||"—",a.len?Math.round(a.naive-a.eff):"—",bc===null?"—":bc.toLocaleString(lang==="ar"?"ar-EG":"en-US")];
+  vals.forEach((v,i)=>{const el=$("kpi"+i);if(el)el.textContent=v;});
+  $("meterFill").style.width=score+"%";
+  const arc=$("gaugeArc");arc.style.strokeDashoffset=289-(289*score/100);arc.style.stroke=score<35?"#ff4d6d":score<60?"#ffb020":"#2ee59d";
+  $("gaugeNum").textContent=a.len?score:0;
+  $("verdict").textContent=verdictText(a);
+  $("verdictSub").textContent=a.len?(lang==="ar"?`إنتروبيا فعلية ${a.eff.toFixed(1)} بت بعد خصم ${a.penalty} بت أنماط · نحو 10^${a.log10.toFixed(1)} تخميناً.`:`Effective entropy ${a.eff.toFixed(1)} bits after ${a.penalty} bits of pattern penalties · about 10^${a.log10.toFixed(1)} guesses.`):t().verdictHint;
+  const esc=x=>String(x).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  $("findings").innerHTML=a.findings.map(f=>`<div class="finding"><span class="dot ${f.sev}"></span><span>${esc(findingText(f))}${f.bits?` <b>(−${f.bits} ${lang==="ar"?"بت":"bits"})</b>`:""}</span></div>`).join("");
+  const labels={onlineThrottled:t().cOnlineThrottled,online:t().cOnline,offlineSlow:t().cOfflineSlow,offlineFast:t().cOfflineFast};
+  const crackEff=(bc>0||a.isCommon)?Math.min(a.eff,10):a.eff;
+  const crackLabel=c=>{const logSec=crackEff*Math.log10(2)-Math.log10(2)-Math.log10(c.rate);if(logSec>17)return (lang==="ar"?"أكثر من 10^":"over 10^")+Math.round(logSec-7.5)+(lang==="ar"?" سنة":" years");return fmtDuration(crackSeconds(crackEff,c.rate),lang);};
+  $("crackBars").innerHTML=CRACK.map(c=>{const logSec=a.len?crackEff*Math.log10(2)-Math.log10(2)-Math.log10(c.rate):-1;const w=a.len?Math.max(2,Math.min(100,(logSec+1)/24*100)):0;return`<div class="bar-row"><span>${labels[c.id]}</span><span class="bar"><i style="width:${w}%"></i></span><b>${a.len?crackLabel(c):"—"}</b></div>`;}).join("");
+  const comp=[[t().compLo,a.cl.lo,"#38e1c6"],[t().compUp,a.cl.up,"#7c6cff"],[t().compDi,a.cl.di,"#ffb020"],[t().compSy,a.cl.sy,"#ff4d6d"],[t().compAr,a.cl.ar,"#2ee59d"],[t().compUn,a.cl.un,"#f472b6"]].filter(x=>x[1]>0);
+  const total=Math.max(1,a.len);let off=0;const C=2*Math.PI*52;
+  $("donut").innerHTML=`<circle cx="65" cy="65" r="52" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="20"/>`+comp.map(x=>{const frac=x[1]/total;const s=`<circle cx="65" cy="65" r="52" fill="none" stroke="${x[2]}" stroke-width="20" stroke-dasharray="${frac*C} ${C}" stroke-dashoffset="${-off/100*C}" transform="rotate(-90 65 65)"/>`;off+=frac*100;return s;}).join("")+`<text x="65" y="72" text-anchor="middle" font-size="22" font-weight="800" fill="#eef2ff">${a.len}</text>`;
+  const pcts=comp.map(x=>x[1]/total*100),floors=pcts.map(Math.floor);let rem=100-floors.reduce((x,y)=>x+y,0);
+  pcts.map((v,i)=>[v-floors[i],i]).sort((x,y)=>y[0]-x[0]).forEach(([f,i])=>{if(rem>0){floors[i]++;rem--;}});
+  $("compLegend").innerHTML=comp.length?comp.map((x,i)=>`<div><span class="dot" style="display:inline-block;background:${x[2]};margin:0 4px"></span>${x[0]}: <b>${x[1]}</b> (${floors[i]}%)</div>`).join(""):"—";
+  const pol=policyCheck(a,pw,currentPolicy(),bc,!!$("personal").value.trim());
+  const polLabels={minLen:r=>t().polMinLen(r.detail),upper:()=>t().polUpper,lower:()=>t().polLower,digit:()=>t().polDigit,symbol:()=>t().polSymbol,common:()=>t().polCommon,personal:()=>t().polPersonal};
+  $("policyOut").innerHTML=`<div class="verdict" style="font-size:17px">${a.len?t().polSummary(pol.passed,pol.total)+" · "+pol.pct+"%":"—"}</div><div class="meter"><i style="width:${a.len?pol.pct:0}%"></i></div>`+pol.rules.map(r=>`<div class="finding"><span class="dot ${r.pass===null?"warn":r.pass?"good":"bad"}"></span><span>${polLabels[r.id](r)} — <b>${r.pass===null?t().polUnknown:r.pass?t().polPass:t().polFail}</b></span></div>`).join("");
+  return{a,score,bc,pol};
+}
+async function sha1Hex(s){const buf=await crypto.subtle.digest("SHA-1",new TextEncoder().encode(s));return[...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,"0")).join("").toUpperCase();}
+async function breachCheck(){
+  const pw=$("pw").value;
+  if(!pw){$("breachOut").textContent=t().breachEmpty;return;}
+  $("breachOut").textContent=t().breachChecking;$("breachBtn").disabled=true;
+  try{
+    const hash=await sha1Hex(pw),prefix=hash.slice(0,5),suffix=hash.slice(5);
+    const ctrl=new AbortController();const to=setTimeout(()=>ctrl.abort(),15000);
+    const res=await fetch("https://api.pwnedpasswords.com/range/"+prefix,{headers:{"Add-Padding":"true"},signal:ctrl.signal});clearTimeout(to);
+    if(!res.ok)throw new Error("http "+res.status);
+    const text=await res.text();let count=0;
+    for(const line of text.split(/\r?\n/)){const[ suf,cnt]=line.split(":");if(suf===suffix){count=parseInt(cnt,10)||0;break;}}
+    breachCount=count;breachFor=pw;breachState=count;
+    if($("pw").value===pw)$("breachOut").textContent=count>0?t().breachFound(count):t().breachClean;
+    logEvent(t().logBreach(count));recordHistory();render();
+  }catch(e){breachState="err";if($("pw").value===pw)$("breachOut").textContent=t().breachErr;}
+  $("breachBtn").disabled=false;
+}
+function recordHistory(){
+  const pw=$("pw").value;if(!pw)return;const a=analyze(pw,$("personal").value);
+  const bc=breachFor===pw?breachCount:null;let score=a.score;if(bc>0)score=Math.min(score,10);
+  const entry={time:new Date().toISOString(),len:a.len,score,bits:+a.eff.toFixed(1),breach:bc};
+  if(history.length&&history[0].len===entry.len&&history[0].bits===entry.bits)history[0]=entry;else history.unshift(entry);
+  history=history.slice(0,30);renderHistory();
+}
+function renderHistory(){
+  $("histBody").innerHTML=history.map(h=>`<tr><td>${new Date(h.time).toLocaleTimeString(lang==="ar"?"ar-EG":"en-GB")}</td><td>${h.len}</td><td><b>${h.score}</b></td><td>${h.bits}</td><td>${h.breach===null?"—":h.breach.toLocaleString(lang==="ar"?"ar-EG":"en-US")}</td></tr>`).join("")||`<tr><td colspan="5">—</td></tr>`;
+}
+function generate(silent){
+  const mode=$("genMode").value;let r;
+  if(mode==="phrase"){r=genPassphrase(+$("wordsCount").value,$("sep").value,$("capWords").checked,$("addNum").checked);lastGen={mode,bits:r.bits,n:r.listSize};}
+  else{r=genRandom(+$("randLen").value,{upper:$("gUpper").checked,lower:$("gLower").checked,digit:$("gDigit").checked,symbol:$("gSymbol").checked,ambig:$("gAmbig").checked});lastGen={mode,bits:r.bits,n:r.alphaSize};}
+  generated=r.value;$("genOut").textContent=generated||"—";
+  $("genMeta").textContent=generated?(mode==="phrase"?t().genMetaPhrase(r.bits,r.listSize):t().genMetaRandom(r.bits,r.alphaSize)):t().genEmpty;
+  $("copyBtn").disabled=!generated;$("analyzeGen").disabled=!generated;
+  if(!silent&&generated)logEvent(t().logGen);
+}
+function download(name,content,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);}
+function applyLang(){
+  document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";
+  document.querySelectorAll("[data-i]").forEach(el=>{const v=t()[el.dataset.i];if(typeof v==="string")el.textContent=v;});
+  $("langBtn").textContent=lang==="ar"?"English 🌐":"العربية 🌐";
+  $("howList").innerHTML=t().how.map(x=>`<li>${x}</li>`).join("");
+  $("sabInput").placeholder=t().sabPh;
+  $("sabChips").innerHTML=t().chips.map(c=>`<button type="button">${c}</button>`).join("");
+  document.querySelectorAll("#sabChips button").forEach(b=>b.onclick=()=>askSab(b.textContent));
+  $("sabWarn").textContent=t().sabWarn;
+  if(breachState==="err")$("breachOut").textContent=t().breachErr;
+  else if(typeof breachState==="number"&&breachFor===$("pw").value)$("breachOut").textContent=breachState>0?t().breachFound(breachState):t().breachClean;
+  if(lastGen)$("genMeta").textContent=generated?(lastGen.mode==="phrase"?t().genMetaPhrase(lastGen.bits,lastGen.n):t().genMetaRandom(lastGen.bits,lastGen.n)):t().genEmpty;
+  buildKpis();render();renderHistory();
+}
+/* events */
+$("pw").addEventListener("input",()=>{if(breachFor!==$("pw").value){$("breachOut").textContent="";}render();});
+$("pw").addEventListener("change",recordHistory);
+$("personal").addEventListener("input",render);
+$("showPw").onclick=()=>{const p=$("pw");p.type=p.type==="password"?"text":"password";$("showPw").setAttribute("aria-pressed",p.type==="text");};
+$("clearPw").onclick=()=>{$("pw").value="";breachCount=null;breachFor="";breachState=null;$("breachOut").textContent="";render();$("pw").focus();};
+$("breachBtn").onclick=breachCheck;
+$("preset").onchange=e=>{const v=e.target.value;
+  if(v==="nist"){$("minLen").value=8;$("reqUpper").checked=$("reqLower").checked=$("reqDigit").checked=$("reqSymbol").checked=false;$("blockCommon").checked=$("blockPersonal").checked=true;}
+  if(v==="org"){$("minLen").value=12;$("reqUpper").checked=$("reqLower").checked=$("reqDigit").checked=$("reqSymbol").checked=true;$("blockCommon").checked=$("blockPersonal").checked=true;}
+  $("minLenVal").textContent=$("minLen").value;render();};
+["minLen","reqUpper","reqLower","reqDigit","reqSymbol","blockCommon","blockPersonal"].forEach(id=>$(id).addEventListener("input",()=>{$("minLenVal").textContent=$("minLen").value;if(id!=="minLen"||true)$("preset").value="custom";render();}));
+$("genMode").onchange=e=>{$("phraseOpts").style.display=e.target.value==="phrase"?"":"none";$("randomOpts").style.display=e.target.value==="random"?"":"none";generate();};
+$("wordsCount").oninput=e=>{$("wordsVal").textContent=e.target.value;generate(true);};
+$("randLen").oninput=e=>{$("randLenVal").textContent=e.target.value;generate(true);};
+["sep","capWords","addNum","gUpper","gLower","gDigit","gSymbol","gAmbig"].forEach(id=>$(id).addEventListener("change",()=>generate(true)));
+$("genBtn").onclick=()=>generate(false);
+$("copyBtn").onclick=async()=>{if(!generated)return;try{await navigator.clipboard.writeText(generated);$("genMeta").textContent=t().copied;}catch(e){$("genMeta").textContent=t().copyFail;}};
+$("analyzeGen").onclick=()=>{$("pw").value=generated;breachCount=null;breachFor="";$("breachOut").textContent="";render();recordHistory();window.scrollTo({top:0,behavior:"smooth"});};
+$("exportJson").onclick=()=>{const pw=$("pw").value,a=analyze(pw,$("personal").value);const bc=breachFor===pw?breachCount:null;
+  download("password-report.json",JSON.stringify({project:"password-strength-breach-studio",by:"Programmer Mortada / المبرمج مرتضى",generatedAt:new Date().toISOString(),note:"Password itself is never included.",length:a.len,alphabetSize:a.pool,rawEntropyBits:+a.naive.toFixed(2),patternPenaltyBits:a.penalty,effectiveEntropyBits:+a.eff.toFixed(2),log10Guesses:+a.log10.toFixed(2),score:bc>0?Math.min(a.score,10):a.score,findings:a.findings.map(f=>({code:f.code,bits:f.bits||0})),breachCount:bc,crackTimes:a.len?Object.fromEntries(CRACK.map(c=>[c.id,fmtDuration(crackSeconds((bc>0||a.isCommon)?Math.min(a.eff,10):a.eff,c.rate),"en")])):null,history},null,2),"application/json");logEvent(t().logExport);};
+$("exportCsv").onclick=()=>{download("password-history.csv","time,length,score,effective_bits,breach_count\n"+history.map(h=>[h.time,h.len,h.score,h.bits,h.breach===null?"":h.breach].join(",")).join("\n"),"text/csv");logEvent(t().logExport);};
+$("langBtn").onclick=()=>{lang=lang==="ar"?"en":"ar";applyLang();};
+/* Sabouna AI */
+const sabHistory=[];let sabOpened=false;
+function sabMsg(text,who){const d=document.createElement("div");d.className="msg "+who;d.textContent=text;$("sabMsgs").appendChild(d);$("sabMsgs").scrollTop=1e9;return d;}
+$("sabBtn").onclick=()=>{const p=$("sabPanel"),open=!p.classList.contains("open");p.classList.toggle("open",open);$("sabBtn").setAttribute("aria-expanded",open);if(open&&!sabOpened){sabOpened=true;sabMsg(t().sabHello,"bot");}if(open)$("sabInput").focus();};
+$("sabClose").onclick=()=>{$("sabPanel").classList.remove("open");$("sabBtn").setAttribute("aria-expanded","false");$("sabBtn").focus();};
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("sabPanel").classList.contains("open"))$("sabClose").onclick();});
+document.addEventListener("pointermove",e=>{const r=$("sabBtn").getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;const dx=e.clientX-cx,dy=e.clientY-cy,d=Math.max(1,Math.hypot(dx,dy));const mx=dx/d*3.4,my=dy/d*3.4;document.querySelectorAll("#sabBtn .pupil").forEach(p=>p.style.transform=`translate(${mx}px,${my}px)`);});
+function localAnswer(q){
+  const s=q.toLowerCase(),ar=lang==="ar",pw=$("pw").value,a=analyze(pw,$("personal").value),bc=breachFor===pw?breachCount:null;
+  if(/اسمك|من انت|من أنت|من صنعك|من طورك|your name|who are you|who made you|who created you/.test(s))return ar?"أنا صابونة AI 🔴 مساعدك داخل هذا المشروع، صناعة المبرمج مرتضى.":"I am Sabouna AI 🔴 your assistant inside this project, made by Programmer Mortada.";
+  if(/ابني|أبني|قوية|عبارة|passphrase|build|generate|مولّد|ولّد/.test(s))return ar?"أقوى طريقة سهلة: عبارة مرور من 5 كلمات عشوائية أو أكثر من مولّد هذا المشروع (إنتروبيا دقيقة معلنة)، احفظها في مدير كلمات مرور، كلمة مختلفة لكل حساب، وفعّل التحقق بخطوتين 2FA دائماً.":"The easiest strong way: a passphrase of 5+ random words from this project's generator (exact entropy shown), stored in a password manager, a different one per account, and always enable two-factor authentication (2FA).";
+  if(/درجة|قوة|score|strong|حالية|current/.test(s)){if(!a.len)return ar?"اكتب كلمة مرور في المحلّل أولاً وسأقرأ درجتها فوراً من لوحة التحكم.":"Type a password in the analyzer first and I will read its score from the dashboard at once.";
+    return ar?`درجة كلمتك الحالية ${bc>0?Math.min(a.score,10):a.score}/100، إنتروبيا فعلية ${a.eff.toFixed(1)} بت بعد خصم ${a.penalty} بت أنماط، وطولها ${a.len}. ${bc===null?"لم تفحص التسريب بعد — اضغط زر الفحص الحي.":bc>0?`وظهرت بالتسريبات ${bc} مرة، لا تستخدمها أبداً!`:"وفحص التسريب نظيف."}`:`Your current score is ${bc>0?Math.min(a.score,10):a.score}/100, effective entropy ${a.eff.toFixed(1)} bits after ${a.penalty} bits of pattern penalties, length ${a.len}. ${bc===null?"You have not run the breach check yet — press the live check button.":bc>0?`It appeared in breaches ${bc} times — never use it!`:"And the breach check is clean."}`;}
+  if(/تسريب|breach|pwned|آمن|امن|safe|privacy|خصوصية/.test(s))return ar?"فحص التسريب آمن بنموذج k-anonymity: نحسب بصمة SHA-1 على جهازك ونرسل أول 5 أحرف فقط إلى Have I Been Pwned، فيرجع قائمة بكل البصمات التي تبدأ بها ونطابق الباقي محلياً. كلمتك نفسها لا تغادر جهازك أبداً.":"The breach check is safe via k-anonymity: we hash with SHA-1 on your device and send only the first 5 characters to Have I Been Pwned, which returns every hash starting with them; we match the rest locally. Your password itself never leaves your device.";
+  if(/nist|سياسة|policy/.test(s))return ar?"سياسة NIST SP 800-63B الحديثة: حد أدنى 8 أحرف (والأطول أفضل)، حظر الكلمات الشائعة والمسرّبة، وبلا قواعد تركيب مزعجة (كبير/رمز إجباري) لأنها تدفع الناس لأنماط متوقعة مثل Password1!. جرّبها في فاحص السياسات.":"Modern NIST SP 800-63B: minimum 8 characters (longer is better), block common/breached passwords, and no annoying composition rules (forced uppercase/symbol) because they push people into predictable patterns like Password1!. Try it in the policy checker.";
+  if(/كسر|crack|زمن الكسر|وقت الكسر|crack time|how long.*crack/.test(s)){if(!a.len)return ar?"اكتب كلمة مرور وسأحسب زمن كسرها بأربع سرعات هجوم معلنة.":"Type a password and I will compute its crack time at four declared attack speeds.";
+    return ar?`زمن كسر كلمتك الحالية: متصل مقيّد ${fmtDuration(crackSeconds(a.eff,100/3600),"ar")}، وهاش سريع ببطاقة رسومية ${fmtDuration(crackSeconds(a.eff,1e10),"ar")}. الفرق يوضح لماذا تهمّ طريقة تخزين الموقع لكلمتك.`:`Crack time for your current password: throttled online ${fmtDuration(crackSeconds(a.eff,100/3600),"en")}, fast GPU hash ${fmtDuration(crackSeconds(a.eff,1e10),"en")}. The gap shows why how a site stores your password matters.`;}
+  if(/استخدام|كيف أستخدم|كيف استخدم|شرح المشروع|ما هذا المشروع|how to use|how does this|what is this project|about this project/.test(s))return ar?"هذا الاستوديو يحلّل قوة كلمة المرور محلياً (إنتروبيا + أنماط + زمن كسر)، يفحص تسريبها حياً بأمان، يقارنها بسياسات NIST والمؤسسات، ويولّد عبارات مرور قوية. ابدأ بكتابة كلمة للتجربة في المحلّل.":"This studio analyzes password strength locally (entropy + patterns + crack time), checks breaches live and safely, compares against NIST/corporate policies, and generates strong passphrases. Start by typing a test password in the analyzer.";
+  return null;
+}
+async function askSab(q){
+  if(!q.trim())return;
+  const curPw=$("pw").value;
+  if(curPw&&curPw.length>=4&&q.includes(curPw)){sabMsg(lang==="ar"?"⚠️ لن أرسل كلمة مرورك لأي خادم. اسألني «ما درجة كلمتي؟» وسأقرأها محلياً.":"⚠️ I will not send your password to any server. Ask \"what is my score?\" and I will read it locally.","bot");return;}
+  sabMsg(q,"me");sabHistory.push({role:"user",content:q});
+  const local=localAnswer(q);
+  if(local){sabMsg(local,"bot");sabHistory.push({role:"assistant",content:local});return;}
+  const typing=sabMsg("","bot");typing.innerHTML=`<span class="typing"><i></i><i></i><i></i></span> ${t().thinking}…`;
+  try{
+    const ctrl=new AbortController();const to=setTimeout(()=>ctrl.abort(),45000);
+    const res=await fetch("https://sabouna-ai-production.up.railway.app/api/assistant/chat",{method:"POST",headers:{"Content-Type":"application/json"},signal:ctrl.signal,body:JSON.stringify({message:q,project:"password-strength-breach-studio",lang,history:sabHistory.slice(-10)})});
+    clearTimeout(to);const data=await res.json().catch(()=>({}));
+    const reply=res.ok&&data.reply?data.reply:(data.error||t().unavail);
+    typing.textContent=reply;sabHistory.push({role:"assistant",content:reply});
+  }catch(e){typing.textContent=t().unavail;}
+  $("sabMsgs").scrollTop=1e9;
+}
+$("sabForm").onsubmit=e=>{e.preventDefault();const v=$("sabInput").value;$("sabInput").value="";askSab(v);};
+applyLang();generate();logEvent(t().logReady);
+</script>
+</body>
+</html>
