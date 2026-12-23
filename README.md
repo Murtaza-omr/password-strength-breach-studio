@@ -2,7 +2,7 @@
 
 ![Live Demo](https://img.shields.io/badge/Live-Demo-2ee59d) ![Field](https://img.shields.io/badge/Defensive-Cybersecurity-7c6cff) ![Bilingual](https://img.shields.io/badge/AR%20RTL%20%7C%20EN%20LTR-38e1c6)
 
-**المبرمج مرتضى · Programmer Mortada** — مشروع أمن سيبراني دفاعي حقيقي من برنامج 10 مشاريع يومياً.
+**المطور مرتضى · Developer Mortada** — مشروع أمن سيبراني دفاعي حقيقي من برنامج 10 مشاريع يومياً.
 
 ## المعاينة الحية | Live Preview
 https://murtaza-omr.github.io/password-strength-breach-studio/
@@ -49,6 +49,6 @@ The strength score is a transparent model (entropy minus declared pattern penalt
 - Instagram: [@hd34](https://instagram.com/hd34)
 - Phone / WhatsApp: [+17633422732](tel:+17633422732) · [+447576061496](tel:+447576061496)
 
-**المبرمج مرتضى · Programmer Mortada**
+**المطور مرتضى · Developer Mortada**
 
 #أمن_سيبراني #كلمات_المرور #صابونة_AI #مشاريع_يومية #المبرمج_مرتضى #Cybersecurity #PasswordSecurity #SabounaAI #DailyProjects #ProgrammerMortada
